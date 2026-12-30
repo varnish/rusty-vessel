@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqtwo[1] == 1\")"
+---
+Error: numeric field selector not allowed
+   ╭─[ <input>:1:8 ]
+   │
+ 1 │ reqtwo[1] == 1
+   │        ┬  
+   │        ╰── numeric field selectors are only supported on text records
+   │ 
+   │ Help: select a field by name: `[a]`, `[b]`
+───╯

@@ -1,0 +1,126 @@
+name: CI
+
+# Every push and pull request is checked on Linux: fmt, clippy, the
+# license check, both test suites. Pull requests and manual dispatches
+# are checked on macOS and FreeBSD as well. A manual dispatch checks a
+# branch's tip on demand, and a failed run can be re-run as it is to
+# tell an intermittent failure from a real one. All build logic lives in
+# the Makefile; this file only orchestrates.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the superseded run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The jobs run the same steps: one per prerequisite of the Makefile's
+  # `ci` target, each run even after an earlier one fails, so a push
+  # reports every kind of failure at once. Keep the step lists, the
+  # FreeBSD run script and the Makefile's list the same.
+  check:
+    name: fmt, clippy, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: rustup show
+      - name: fmt
+        run: make fmt
+      - name: clippy
+        if: ${{ !cancelled() }}
+        run: make clippy
+      - name: license check
+        if: ${{ !cancelled() }}
+        run: make license-check
+      - name: tests, Rust
+        if: ${{ !cancelled() }}
+        run: make test-rs
+      - name: tests, C
+        if: ${{ !cancelled() }}
+        run: make test-c
+
+  # A macOS minute costs ten Linux minutes, so this job runs for pull
+  # requests and on demand, not for every push to every branch.
+  check-macos:
+    name: fmt, clippy, tests (macOS)
+    if: ${{ github.event_name != 'push' }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: rustup show
+      - name: fmt
+        run: make fmt
+      - name: clippy
+        if: ${{ !cancelled() }}
+        run: make clippy
+      - name: license check
+        if: ${{ !cancelled() }}
+        run: make license-check
+      - name: tests, Rust
+        if: ${{ !cancelled() }}
+        run: make test-rs
+      - name: tests, C
+        if: ${{ !cancelled() }}
+        run: make test-c
+
+  # GitHub hosts no FreeBSD runners. This third-party action boots a
+  # FreeBSD VM under QEMU on a Linux runner, syncs the checkout in and
+  # runs the scripts below over SSH. It is pinned to a commit rather
+  # than a tag so its code cannot change without a diff here; bump the
+  # pin and the version in the comment together. At run time it still
+  # downloads its runtime and the VM image from the action author's
+  # GitHub releases at versions fixed in the pinned commit. Nested
+  # virtualisation makes this the slowest job, so like macOS it runs
+  # for pull requests and on demand only.
+  check-freebsd:
+    name: fmt, clippy, tests (FreeBSD)
+    if: ${{ github.event_name != 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      # The VM has no git, and the synced files keep the host's owner,
+      # which git would refuse anyway. Hand the Makefile the identity
+      # the host derived.
+      - name: Derive the git identity on the host
+        run: |
+          {
+            echo "GIT_COMMIT=$(git rev-parse HEAD)"
+            echo "GIT_DESCRIBE=$(git describe --always --tags --dirty)"
+          } >> "$GITHUB_ENV"
+      - name: fmt, clippy, tests in a FreeBSD VM
+        uses: vmactions/freebsd-vm@4469451fe39bee80be4066836c5170362e9349f3 # v1.5.7
+        with:
+          release: "15.1"
+          copyback: false
+          envs: GIT_COMMIT GIT_DESCRIBE
+          # FreeBSD's make is bmake; the Makefile is GNU make. The
+          # toolchain file makes `rustup show` install the pinned
+          # toolchain with clippy and rustfmt.
+          prepare: |
+            pkg install -y gmake rustup-init
+            rustup-init -y --profile minimal --default-toolchain none
+          # The action runs this with `set -e`; the `||` keeps every
+          # step running after a failure, as the other jobs do.
+          run: |
+            . "$HOME/.cargo/env"
+            rustup show
+            rc=0
+            gmake fmt || rc=1
+            gmake clippy || rc=1
+            gmake license-check || rc=1
+            gmake test-rs || rc=1
+            gmake test-c || rc=1
+            exit $rc

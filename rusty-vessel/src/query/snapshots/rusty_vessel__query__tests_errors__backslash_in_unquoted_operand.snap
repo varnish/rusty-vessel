@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqheader[name] ~ ^10\\\\.\")"
+---
+Error: expected a newline after `\`, but found '.'
+   ╭─[ <input>:1:23 ]
+   │
+ 1 │ reqheader[name] ~ ^10\.
+   │                       ┬  
+   │                       ╰── expected a newline after `\`
+   │ 
+   │ Help: outside quotes `\` only continues the query onto the next line; to put a backslash in a value, quote the value and write `\\` (e.g. '^10\\.')
+───╯

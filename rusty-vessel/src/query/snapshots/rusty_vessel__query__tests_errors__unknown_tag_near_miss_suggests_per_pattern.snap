@@ -1,0 +1,17 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqheder,reqstatis\")"
+---
+Error: unknown record tag
+   ╭─[ <input>:1:1 ]
+   │
+ 1 │ reqheder,reqstatis
+   │ ────┬─── ────┬────  
+   │     ╰─────────────── no matching record
+   │              │      
+   │              ╰────── no matching record
+   │ 
+   │ Help: did you mean:
+   │         reqheder  -> `reqheader`
+   │         reqstatis -> `reqstatus`
+───╯

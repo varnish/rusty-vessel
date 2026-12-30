@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqtwo == 1\")"
+---
+Error: ambiguous field
+   ╭─[ <input>:1:1 ]
+   │
+ 1 │ reqtwo == 1
+   │ ───┬──  
+   │    ╰──── record `reqtwo` has 2 fields
+   │ 
+   │ Help: disambiguate with a `[field]` selector
+───╯

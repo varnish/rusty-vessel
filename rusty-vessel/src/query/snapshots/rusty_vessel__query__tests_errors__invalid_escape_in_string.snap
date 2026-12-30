@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(r#\"ReqURL eq \"bad \\z escape\"\"#)"
+---
+Error: invalid escape sequence '\z'; supported: \\ \" \' \n \t \r \f
+   ╭─[ <unknown>:1:16 ]
+   │
+ 1 │ ReqURL eq "bad \z escape"
+   │                ─┬  
+   │                 ╰── here
+   │ 
+   │ Help: supported escape sequences are: \\ (backslash), \" \' (quotes), \n \t \r \f (control)
+───╯

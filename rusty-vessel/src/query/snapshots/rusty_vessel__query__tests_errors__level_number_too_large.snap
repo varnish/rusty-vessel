@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"{1234567890123}tag eq val\")"
+---
+Error: expected an expression, but found '{'
+   ╭─[ <unknown>:1:1 ]
+   │
+ 1 │ {1234567890123}tag eq val
+   │ ┬  
+   │ ╰── expected an expression
+───╯

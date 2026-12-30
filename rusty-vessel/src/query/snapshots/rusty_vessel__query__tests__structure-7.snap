@@ -1,0 +1,55 @@
+---
+source: rusty-vessel/src/query/mod.rs
+expression: "test_parse(\"{1+}RxHdr:TTL[2]\").unwrap()"
+---
+MatchTag(
+    TagMatch {
+        level: Some(
+            TagLevel {
+                level: 1,
+                scope: OrHigher,
+                span: Span {
+                    start: 0,
+                    end: 4,
+                    source_id: 0,
+                },
+            },
+        ),
+        patterns: [
+            Exact {
+                value: "RxHdr",
+                span: Span {
+                    start: 4,
+                    end: 9,
+                    source_id: 0,
+                },
+            },
+        ],
+        prefix: Some(
+            "TTL",
+        ),
+        field: Some(
+            Number {
+                index: 2,
+                span: Span {
+                    start: 14,
+                    end: 15,
+                    source_id: 0,
+                },
+            },
+        ),
+        expression: None,
+        tag_list_span: Span {
+            start: 4,
+            end: 9,
+            source_id: 0,
+        },
+        prefix_span: Some(
+            Span {
+                start: 9,
+                end: 13,
+                source_id: 0,
+            },
+        ),
+    },
+)

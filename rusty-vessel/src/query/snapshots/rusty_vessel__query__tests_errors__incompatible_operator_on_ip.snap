@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqclient[addr] > '1.2.3.4'\")"
+---
+Error: incompatible operator on `reqclient.addr`
+   ╭─[ <input>:1:17 ]
+   │
+ 1 │ reqclient[addr] > '1.2.3.4'
+   │                 ┬  
+   │                 ╰── operator `>` does not apply to ip fields
+───╯

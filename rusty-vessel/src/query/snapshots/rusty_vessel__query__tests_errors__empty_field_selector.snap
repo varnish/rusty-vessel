@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"ReqAcct[] > 10\")"
+---
+Error: expected field name, index or @meta-field, but found ']'
+   ╭─[ <unknown>:1:9 ]
+   │
+ 1 │ ReqAcct[] > 10
+   │         ┬  
+   │         ╰── expected field name, index or @meta-field
+───╯

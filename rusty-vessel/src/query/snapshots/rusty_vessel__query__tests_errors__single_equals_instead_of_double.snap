@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(r#\"ReqURL = \"/foo\"\"#)"
+---
+Error: expected '=', but found ' '
+   ╭─[ <unknown>:1:9 ]
+   │
+ 1 │ ReqURL = "/foo"
+   │         ┬  
+   │         ╰── expected '='
+   │ 
+   │ Help: `=` alone is not an operator; did you mean `==` (numerical equality) or `eq` (string equality)?
+───╯

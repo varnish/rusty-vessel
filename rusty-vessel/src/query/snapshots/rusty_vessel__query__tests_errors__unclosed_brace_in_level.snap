@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"{2 ReqURL\")"
+---
+Error: expected closing '}', but found 'R'
+   ╭─[ <unknown>:1:4 ]
+   │
+ 1 │ {2 ReqURL
+   │    ┬  
+   │    ╰── expected closing '}'
+───╯

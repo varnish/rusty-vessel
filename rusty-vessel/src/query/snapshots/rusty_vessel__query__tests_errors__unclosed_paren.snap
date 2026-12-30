@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"(ReqURL eq \\\"/foo\\\"\")"
+---
+Error: expected &&, ||, or closing ')', but reached end of input
+   ╭─[ <unknown>:1:18 ]
+   │
+ 1 │ (ReqURL eq "/foo"
+   │                  │ 
+   │                  ╰─ expected &&, ||, or closing ')'
+───╯

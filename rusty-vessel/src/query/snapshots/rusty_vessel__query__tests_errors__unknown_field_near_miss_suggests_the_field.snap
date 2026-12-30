@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqheader[vlue] eq val\")"
+---
+Error: unknown field
+   ╭─[ <input>:1:11 ]
+   │
+ 1 │ reqheader[vlue] eq val
+   │           ──┬─  
+   │             ╰─── record `reqheader` has no field `vlue`
+   │ 
+   │ Help: did you mean `value`? valid fields: `[name]`, `[value]`
+───╯

@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"tag is val\")"
+---
+Error: expected an operator, a keyword, or end of input, but found 'i'
+   ╭─[ <unknown>:1:5 ]
+   │
+ 1 │ tag is val
+   │     ┬  
+   │     ╰── expected an operator, a keyword, or end of input
+   │ 
+   │ Help: valid operators here: !=, !~, &&, <, <=, ==, >, >=, ||, ~; valid keywords here: `and`, `eq`, `ne`, `or`
+───╯

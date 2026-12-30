@@ -1,0 +1,69 @@
+---
+source: rusty-vessel/src/registry/dump.rs
+expression: "to_json(&dump_schema(&reg.record_types(), DumpOptions\n{ include_unlisted: true })).unwrap()"
+---
+{
+  "version": 6,
+  "records": [
+    {
+      "name": "header",
+      "doc": "One request header",
+      "fields": [
+        {
+          "name": "name",
+          "type": "str",
+          "doc": "Header name",
+          "prefix": true
+        },
+        {
+          "name": "value",
+          "type": "str",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "temp",
+      "fields": [
+        {
+          "name": "celsius",
+          "type": "f32",
+          "display": ".2"
+        }
+      ]
+    },
+    {
+      "name": "start",
+      "display": "{side} at {at}",
+      "once": true,
+      "fields": [
+        {
+          "name": "side",
+          "type": "enum",
+          "variants": [
+            {
+              "name": "Client",
+              "text": "client-side",
+              "doc": "Arrived from a client"
+            },
+            "Backend"
+          ]
+        },
+        {
+          "name": "at",
+          "type": "ts"
+        }
+      ]
+    },
+    {
+      "name": "dbg",
+      "unlisted": true,
+      "fields": [
+        {
+          "name": "code",
+          "type": "u32"
+        }
+      ]
+    }
+  ]
+}

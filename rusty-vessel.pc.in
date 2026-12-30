@@ -1,0 +1,15 @@
+prefix=@PREFIX@
+exec_prefix=${prefix}
+libdir=@LIBDIR@
+libexecdir=@LIBEXECDIR@
+includedir=@INCLUDEDIR@
+datadir=@DATADIR@
+codegen=${libexecdir}/rusty-vessel/rusty-vessel-codegen
+crate=${datadir}/rusty-vessel/rusty-vessel-@VERSION@
+somajor=@SOMAJOR@
+
+Name: rusty-vessel
+Description: Rusty Vessel C API
+Version: @VERSION@
+Libs: -L${libdir} -lrusty_vessel_api
+Cflags: -I${includedir}

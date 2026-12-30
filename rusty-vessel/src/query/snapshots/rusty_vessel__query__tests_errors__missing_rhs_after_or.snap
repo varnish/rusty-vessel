@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"vxid == 0 or\")"
+---
+Error: expected an expression, but reached end of input
+   ╭─[ <unknown>:1:13 ]
+   │
+ 1 │ vxid == 0 or
+   │             │ 
+   │             ╰─ expected an expression
+───╯

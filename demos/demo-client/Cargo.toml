@@ -1,0 +1,17 @@
+[package]
+name = "demo-client"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Demo consumer binary for Rusty Vessel. Connects to a server, opens one query, prints matching transactions."
+publish = false
+
+[dependencies]
+rusty-vessel = { path = "../../rusty-vessel" }
+clap = { version = "4.5", features = ["derive"] }
+ctrlc = "3.4"
+env_logger = "0.11"
+log = "0.4"
+anyhow = "1.0"

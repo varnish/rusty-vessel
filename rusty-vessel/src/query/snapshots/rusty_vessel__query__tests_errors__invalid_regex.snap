@@ -1,0 +1,14 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqheader[name] ~ '['\")"
+---
+Error: bad regex `[`
+   ╭─[ <input>:1:19 ]
+   │
+ 1 │ reqheader[name] ~ '['
+   │                   ─┬─  
+   │                    ╰─── invalid regex: regex parse error:
+    [
+    ^
+error: unclosed character class
+───╯

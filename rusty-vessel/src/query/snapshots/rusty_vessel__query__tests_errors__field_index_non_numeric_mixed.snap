@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"tag[1f]\")"
+---
+Error: expected closing ']', but found 'f'
+   ╭─[ <unknown>:1:6 ]
+   │
+ 1 │ tag[1f]
+   │      ┬  
+   │      ╰── expected closing ']'
+───╯

@@ -1,0 +1,15 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqerror[kind] eq nosuch\")"
+---
+Error: invalid operand for `reqerror.kind`
+   ╭─[ <input>:1:19 ]
+   │
+ 1 │ reqerror[kind] eq nosuch
+   │                   ───┬──  
+   │                      ╰──── expected one of: EOF, Reset, got `nosuch`
+   │ 
+   │ Help: these variants also match by their display text:
+   │         EOF   -> "Reached end-of-file"
+   │         Reset -> "Connection reset, peer gone"
+───╯

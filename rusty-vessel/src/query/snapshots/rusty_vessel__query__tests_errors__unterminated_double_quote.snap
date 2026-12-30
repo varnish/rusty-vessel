@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(r#\"ReqURL eq \"/foo\"#)"
+---
+Error: expected operand (quoted string or unquoted literal), but found '"'
+   ╭─[ <unknown>:1:11 ]
+   │
+ 1 │ ReqURL eq "/foo
+   │           ┬  
+   │           ╰── expected operand (quoted string or unquoted literal)
+   │ 
+   │ Help: append a value: an integer, float, quoted string, or an unquoted literal (anything up to whitespace or one of # \ & | ( ) " ')
+───╯

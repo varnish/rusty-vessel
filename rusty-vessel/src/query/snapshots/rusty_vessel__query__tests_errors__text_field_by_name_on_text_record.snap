@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqtext[header] eq val\")"
+---
+Error: named field not supported on text records
+   ╭─[ <input>:1:9 ]
+   │
+ 1 │ reqtext[header] eq val
+   │         ───┬──  
+   │            ╰──── text record `reqtext` has no named field `header`
+   │ 
+   │ Help: text records expose subfields only by numeric index
+───╯

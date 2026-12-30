@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"vxid == 1234and requrl[2] == 3\")"
+---
+Error: expected &&, ||, or end of input, but found 'a'
+   ╭─[ <unknown>:1:13 ]
+   │
+ 1 │ vxid == 1234and requrl[2] == 3
+   │             ┬  
+   │             ╰── expected &&, ||, or end of input
+───╯

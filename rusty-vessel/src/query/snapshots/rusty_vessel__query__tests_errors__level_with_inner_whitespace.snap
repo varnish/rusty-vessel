@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"{2 -}tag eq val\")"
+---
+Error: expected closing '}', but found '-'
+   ╭─[ <unknown>:1:4 ]
+   │
+ 1 │ {2 -}tag eq val
+   │    ┬  
+   │    ╰── expected closing '}'
+───╯

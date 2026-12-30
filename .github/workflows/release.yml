@@ -1,0 +1,134 @@
+name: Release
+
+# Releases a version in two steps, each started by a person:
+#
+# 1. Push a tag v<version> on a commit of main. That drafts a GitHub
+#    release, with the version's section of CHANGELOG.md as its notes.
+# 2. Review the draft and publish it. That sends the rusty-vessel crate
+#    to crates.io, for good: a version there can be yanked, but not
+#    replaced.
+#
+# Either step starts by checking the tagged commit: that main has it, its
+# version against Cargo.toml and the changelog, what CI checks on Linux,
+# and the crate as packaged. A release drafted by hand is checked like
+# any other. If a check fails, nothing has gone to crates.io: delete the
+# tag, and the release if there is one, fix main and tag again.
+#
+# No crates.io token is kept here. The crate's Trusted Publishing
+# settings on crates.io name this repository and this file, and each run
+# is given a token that expires. Renaming either takes a change there.
+#
+# Every job runs in varnish/rusty-vessel only. The triggers cannot be
+# limited that way, so elsewhere, in a fork for instance, a run starts
+# and skips every job.
+
+on:
+  push:
+    tags: ['v*']
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name || github.ref_name }}
+
+jobs:
+  check:
+    name: version, fmt, clippy, tests, crate
+    if: ${{ github.repository == 'varnish/rusty-vessel' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      notes: ${{ steps.version.outputs.notes }}
+    steps:
+      # The full history, to look for the commit in main's.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # A tag belongs to no branch, so the trigger cannot ask for main.
+      - name: Check that the commit is on main
+        run: |
+          set -eu
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "::error::$TAG is not on a commit of main"; exit 1; }
+      # The changelog section must be dated: that tells a version ready
+      # for release from one still being worked on.
+      - name: Check the version and read its notes
+        id: version
+        run: |
+          set -eu
+          die() { echo "::error::$*"; exit 1; }
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          [ "$TAG" = "v$version" ] \
+            || die "the release is $TAG, but Cargo.toml has version $version"
+          notes=$(awk -v v="$version" '
+            /^## / {
+              p = NF == 4 && $2 == v && $3 == "-" && length($4) == 8 && $4 !~ /[^0-9]/
+              next
+            }
+            p { print }
+            p && NF { found = 1 }
+            END { exit !found }
+          ' CHANGELOG.md) || die "CHANGELOG.md has no notes under '## $version - <yyyymmdd>'"
+          # GitHub keeps the line breaks of a release's notes, so join the
+          # lines that an entry is wrapped over.
+          notes=$(sed -zE 's/([^\n])\n  ([^ -])/\1 \2/g' <<< "$notes")
+          {
+            echo 'notes<<NOTES_END'
+            printf '%s\n' "$notes"
+            echo NOTES_END
+          } >> "$GITHUB_OUTPUT"
+      - name: Install the pinned toolchain
+        run: rustup show
+      - name: fmt, clippy, license check, tests
+        run: make ci
+      - name: Package the crate and build it on its own
+        run: cargo publish --dry-run --locked -p rusty-vessel
+
+  draft:
+    name: draft the release
+    needs: check
+    if: ${{ github.repository == 'varnish/rusty-vessel' && github.event_name == 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # An existing release for the tag, draft or not, is an error rather
+      # than a second draft.
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: ${{ needs.check.outputs.notes }}
+        run: |
+          set -eu
+          ! gh release view "$TAG" >/dev/null 2>&1 \
+            || { echo "::error::release $TAG already exists"; exit 1; }
+          gh release create "$TAG" --draft --verify-tag \
+            --title "rusty-vessel ${TAG#v}" --notes "$NOTES"
+
+  publish:
+    name: publish the crate
+    needs: check
+    if: ${{ github.repository == 'varnish/rusty-vessel' && github.event_name == 'release' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: rustup show
+      - name: Get a token from crates.io
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      # Not built again: `check` just did, and a build runs code from
+      # every dependency, which is better kept away from the token.
+      - name: Publish to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked --no-verify -p rusty-vessel

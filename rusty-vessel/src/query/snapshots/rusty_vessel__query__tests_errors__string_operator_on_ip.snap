@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqclient[addr] eq '1.2.3.4'\")"
+---
+Error: incompatible operator on `reqclient.addr`
+   ╭─[ <input>:1:17 ]
+   │
+ 1 │ reqclient[addr] eq '1.2.3.4'
+   │                 ─┬  
+   │                  ╰── operator `eq` does not apply to ip fields
+   │ 
+   │ Help: ip fields compare the parsed address, not its text; use `==`
+───╯

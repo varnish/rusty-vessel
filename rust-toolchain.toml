@@ -1,0 +1,5 @@
+# Pinned so that `clippy -D warnings` in CI only changes when we bump it,
+# not on every Rust release.
+[toolchain]
+channel = "1.98.1"
+components = ["clippy", "rustfmt"]

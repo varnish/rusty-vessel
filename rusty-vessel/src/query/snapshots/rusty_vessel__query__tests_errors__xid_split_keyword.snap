@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"v xid == 123\")"
+---
+Error: expected an operator, a keyword, or end of input, but found 'x'
+   ╭─[ <unknown>:1:3 ]
+   │
+ 1 │ v xid == 123
+   │   ┬  
+   │   ╰── expected an operator, a keyword, or end of input
+   │ 
+   │ Help: valid operators here: !=, !~, &&, <, <=, ==, >, >=, ||, ~; valid keywords here: `and`, `eq`, `ne`, `or`
+───╯

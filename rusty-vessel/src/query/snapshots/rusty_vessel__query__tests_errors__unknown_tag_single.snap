@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"nosuchtag\")"
+---
+Error: unknown record tag
+   ╭─[ <input>:1:1 ]
+   │
+ 1 │ nosuchtag
+   │ ────┬────  
+   │     ╰────── no matching record
+   │ 
+   │ Help: check the registered record types against the query
+───╯

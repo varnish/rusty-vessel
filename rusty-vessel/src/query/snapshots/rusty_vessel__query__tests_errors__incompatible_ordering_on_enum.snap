@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqmethod[method] > 'get'\")"
+---
+Error: incompatible operator on `reqmethod.method`
+   ╭─[ <input>:1:19 ]
+   │
+ 1 │ reqmethod[method] > 'get'
+   │                   ┬  
+   │                   ╰── operator `>` does not apply to enum fields
+───╯

@@ -1,0 +1,69 @@
+## Node Storage and Reference Counting
+
+### Memory Model
+
+Nodes live in a contiguous memory block divided into fixed-size slots, each addressed by a nonzero integer index. Each slot contains a header followed by a payload region. The header stores metadata (transaction id, timestamp, chain pointers, parent pointers, flags) and two reference counters. The payload region holds variable-length records growing forward from the header, and link entries growing backward from the end of the slot. Available space sits between them.
+
+### Dual Reference Counting
+
+Every node has two reference counts: a **node refcount** and a **tree refcount**.
+
+The **node refcount** grants access to the node and all subsequent nodes in its chain (via the `next` pointer). When it reaches zero the node may be freed.
+
+The **tree refcount** grants everything the node refcount does, plus access to the node's linked children. While the tree refcount is positive, an **implicit +1 is held on the node refcount**, keeping the node alive independently of any explicit node references. When the tree refcount reaches zero, this implicit node reference is released.
+
+The chain `next` pointer holds implicit references on the next node: a node refcount (always) and a tree refcount (while the current node's tree refcount is positive). Similarly, each link entry holds an implicit tree refcount on its child node.
+
+### Server-Side Behavior
+
+On the server, the refcounts are atomic integers in shared memory.
+
+**Incrementing** (clone, traversal) atomically adds to the target counter and asserts the old value was positive (you can only clone an existing reference, not resurrect a dead one).
+
+**Node refcount release** decrements atomically. If it was the last reference: the node is freed, and the implicit node reference on the next node (if any) is released. This cascades iteratively through the chain - each freed node releases its next, which may free that node too, and so on.
+
+**Tree refcount release** decrements atomically. If it was the last tree reference: the implicit tree reference on the next node is released (recursively), the implicit tree references on all linked children are released (recursively), and finally the implicit node reference on the current node is released (which may trigger the node refcount cascade above).
+
+**Chain traversal** (following `next`) reads the next pointer and atomically increments the appropriate refcount on the target node. The returned handle independently owns that reference.
+
+**Linked child access** reads a link entry from the payload and atomically increments the tree refcount on the child. The returned handle independently owns that reference.
+
+**Lookup by index+xid** uses an atomic compare-and-swap loop to increment the refcount only if it's currently positive (avoiding resurrection of a freed node), with limited retries. The xid is checked before and after to detect concurrent frees. Every node of a chain carries the chain's xid, so a lookup can land on any of them; the starting mark tells whether it landed on the chain's first node, whose reference reaches every record of the chain.
+
+### Node Construction (Server Only)
+
+A new node is allocated from a free list, its header is initialized (xid, timestamp, flags, zeroed payload), and it starts with node refcount = 1 and tree refcount = 1. It is returned as a mutable builder.
+
+A node that starts a chain (a new chain, or a linked child) is marked as **starting** it. A node appended to a chain is not, and the mark never moves to another node, not even when the chain's first node is freed. When the builder of a chain's last node retires, it marks that node as **ending** the chain: no node or record follows it.
+
+The builder supports: appending records (written forward in the payload with an atomic marker for publication), appending a next node in the chain (allocates a new node with the same xid, level and parent pointers, links them with the appropriate implicit references), and creating linked children (allocates a new node with a different xid, writes a link entry backward in the payload, sets parent pointers, adds the implicit tree reference). The builder tracks remaining space and prevents overflow.
+
+The builder can be finalized into an immutable tree reference handle.
+
+### Record Iteration
+
+Records in a node's payload are walked by following markers from the start of the payload forward. Each marker is read with acquire ordering (it's published with release ordering when the record is committed). The iterator yields the record id, data length, computed timestamp (base + delta), and a reference to the data bytes.
+
+The mark that a node ends its chain is published with release ordering after the node's last record. A reader that sees it (acquire) and finds no record at its position has read the whole chain.
+
+### Owned vs Borrowed Handles
+
+There are two storage modes for handles. **Owned handles** carry a shared-ownership pointer to the store, meaning each clone/traversal bumps the store's own reference count. **Borrowed handles** hold a plain reference to the store, avoiding that overhead during traversal-heavy code. A method converts an owned handle to a borrowed one tied to the owner's lifetime by incrementing the node/tree refcount and constructing a borrowed handle.
+
+### Client-Side Behavior
+
+Clients map the server's memory read-only. They cannot modify the atomic refcounts in the node headers. Instead, they maintain **local reference counts** in a sparse map (index to local counts), protected by a mutex, that mirror the server's dual-counter scheme.
+
+**Adopting a reference**: When the client receives a node index from the server (the server having already incremented its atomic refcount on the client's behalf), the client creates a local map entry (if not already present) and increments the appropriate local counter. For tree reference adoption, the implicit node refcount rule is also applied locally (local node refcount is incremented when local tree refcount goes from zero to positive).
+
+**Incrementing** (clone) works the same as the server but on local counters: asserts the counter is already positive, increments it.
+
+**Node refcount release** decrements the local counter. If both local counters reach zero, the map entry is removed and a **callback fires** to notify the server that this client has released its last node reference on that index. There is **no cascade** - the client does not walk the chain or free anything. The server handles cascade when it processes the release notification.
+
+**Tree refcount release** decrements the local tree counter. If the tree counter reaches zero: the implicit local node refcount is decremented. A callback fires to notify the server that this client has released its last tree reference. If the node counter also reaches zero, a second callback fires for the node release and the entry is removed. Again, **no cascade** to next/children - the server handles that.
+
+**Chain and child traversal** reads pointers from the read-only shared memory, then creates or updates local map entries for the discovered nodes with the same implicit-ref rules as adoption. The from-zero increment is allowed here (a traversal is a first encounter, not a clone of an existing handle).
+
+**Record iteration** works identically to the server - the records are in shared memory and read-only access is sufficient.
+
+The same owned-vs-borrowed handle pattern applies on the client side.

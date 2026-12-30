@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqheader:foo[1] eq val\")"
+---
+Error: numeric field selector not allowed
+   ╭─[ <input>:1:15 ]
+   │
+ 1 │ reqheader:foo[1] eq val
+   │               ┬  
+   │               ╰── numeric field selectors are only supported on text records
+   │ 
+   │ Help: select a field by name: `[name]`, `[value]`
+───╯

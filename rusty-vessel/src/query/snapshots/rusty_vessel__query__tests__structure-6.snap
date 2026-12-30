@@ -1,0 +1,198 @@
+---
+source: rusty-vessel/src/query/mod.rs
+expression: "test_parse(\"a eq 1 and b eq 2 and c eq 3 and d eq 4\").unwrap()"
+---
+And(
+    And(
+        And(
+            MatchTag(
+                TagMatch {
+                    level: None,
+                    patterns: [
+                        Exact {
+                            value: "a",
+                            span: Span {
+                                start: 0,
+                                end: 1,
+                                source_id: 0,
+                            },
+                        },
+                    ],
+                    prefix: None,
+                    field: None,
+                    expression: Some(
+                        TagExpression {
+                            operator: StringEqual,
+                            operand: TagOperand {
+                                string: "1",
+                                integer: Some(
+                                    1,
+                                ),
+                                float: Some(
+                                    1.0,
+                                ),
+                                span: Span {
+                                    start: 5,
+                                    end: 6,
+                                    source_id: 0,
+                                },
+                            },
+                            operator_span: Span {
+                                start: 2,
+                                end: 4,
+                                source_id: 0,
+                            },
+                        },
+                    ),
+                    tag_list_span: Span {
+                        start: 0,
+                        end: 1,
+                        source_id: 0,
+                    },
+                    prefix_span: None,
+                },
+            ),
+            MatchTag(
+                TagMatch {
+                    level: None,
+                    patterns: [
+                        Exact {
+                            value: "b",
+                            span: Span {
+                                start: 11,
+                                end: 12,
+                                source_id: 0,
+                            },
+                        },
+                    ],
+                    prefix: None,
+                    field: None,
+                    expression: Some(
+                        TagExpression {
+                            operator: StringEqual,
+                            operand: TagOperand {
+                                string: "2",
+                                integer: Some(
+                                    2,
+                                ),
+                                float: Some(
+                                    2.0,
+                                ),
+                                span: Span {
+                                    start: 16,
+                                    end: 17,
+                                    source_id: 0,
+                                },
+                            },
+                            operator_span: Span {
+                                start: 13,
+                                end: 15,
+                                source_id: 0,
+                            },
+                        },
+                    ),
+                    tag_list_span: Span {
+                        start: 11,
+                        end: 12,
+                        source_id: 0,
+                    },
+                    prefix_span: None,
+                },
+            ),
+        ),
+        MatchTag(
+            TagMatch {
+                level: None,
+                patterns: [
+                    Exact {
+                        value: "c",
+                        span: Span {
+                            start: 22,
+                            end: 23,
+                            source_id: 0,
+                        },
+                    },
+                ],
+                prefix: None,
+                field: None,
+                expression: Some(
+                    TagExpression {
+                        operator: StringEqual,
+                        operand: TagOperand {
+                            string: "3",
+                            integer: Some(
+                                3,
+                            ),
+                            float: Some(
+                                3.0,
+                            ),
+                            span: Span {
+                                start: 27,
+                                end: 28,
+                                source_id: 0,
+                            },
+                        },
+                        operator_span: Span {
+                            start: 24,
+                            end: 26,
+                            source_id: 0,
+                        },
+                    },
+                ),
+                tag_list_span: Span {
+                    start: 22,
+                    end: 23,
+                    source_id: 0,
+                },
+                prefix_span: None,
+            },
+        ),
+    ),
+    MatchTag(
+        TagMatch {
+            level: None,
+            patterns: [
+                Exact {
+                    value: "d",
+                    span: Span {
+                        start: 33,
+                        end: 34,
+                        source_id: 0,
+                    },
+                },
+            ],
+            prefix: None,
+            field: None,
+            expression: Some(
+                TagExpression {
+                    operator: StringEqual,
+                    operand: TagOperand {
+                        string: "4",
+                        integer: Some(
+                            4,
+                        ),
+                        float: Some(
+                            4.0,
+                        ),
+                        span: Span {
+                            start: 38,
+                            end: 39,
+                            source_id: 0,
+                        },
+                    },
+                    operator_span: Span {
+                        start: 35,
+                        end: 37,
+                        source_id: 0,
+                    },
+                },
+            ),
+            tag_list_span: Span {
+                start: 33,
+                end: 34,
+                source_id: 0,
+            },
+            prefix_span: None,
+        },
+    ),
+)

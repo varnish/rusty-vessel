@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = [
+    "rusty-vessel",
+    "xtask",
+    "api",
+    "codegen",
+    "demos/*",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.98"
+version = "0.7.0"
+description = "A shared-memory transaction log for servers: typed records, a query language, live streaming and replay"
+license = "MIT OR Apache-2.0"
+authors = ["Martin Blix Grydeland"]
+repository = "https://github.com/varnish/rusty-vessel"
+
+[profile.release]
+# Panics are unrecoverable: abort
+panic = "abort"
+# Line-table-only debuginfo - small binary cost, much more useful backtraces.
+debug = "line-tables-only"
+# ThinLTO + single codegen unit shrinks shipped artifacts by ~50% in
+# aggregate at ~2.7x release build time on this codebase.
+lto = "thin"
+codegen-units = 1

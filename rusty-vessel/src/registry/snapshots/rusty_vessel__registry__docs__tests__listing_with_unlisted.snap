@@ -1,0 +1,47 @@
+---
+source: rusty-vessel/src/registry/docs.rs
+expression: "to_text(&schema_fixture(true), &TextOptions::default())"
+---
+Record types
+
+  dbg
+      Flags:
+        unlisted (excluded from enumeration and from glob expansion)
+      Fields:
+        code     u32
+
+  header
+      One request header, as received
+      Fields:
+        name     str        prefix    Header name
+        value    str        optional  Header value, absent for a bodiless header
+
+  log
+      One free-form log line
+      Fields:
+        line     text
+
+  start
+      Flags:
+        once (at most once per transaction)
+      Fields:
+        side     enum                 Which end opened the transaction
+                                      values: Client (client-side) | Backend
+        at       timestamp
+
+  temp
+      Fields:
+        celsius  f32
+
+Meta-fields
+
+  Address record metadata rather than payload, in the field-selector position,
+  as in end[@delta]. Valid on any record type. A comparison is required.
+
+  [@time]    wall-clock record timestamp
+             expects an ISO-8601 timestamp or epoch seconds
+             e.g. "2026-07-23T10:15:00Z"; stamps without an offset are read as
+             UTC
+  [@delta]   offset from transaction start
+             expects seconds as an integer or float
+             requires transaction context

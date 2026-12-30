@@ -1,0 +1,13 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqdeb* == 1\")"
+---
+Error: no listed record matched
+   ╭─[ <input>:1:1 ]
+   │
+ 1 │ reqdeb* == 1
+   │ ───┬───  
+   │    ╰───── matches only unlisted records
+   │ 
+   │ Help: globs select only listed record types; name one exactly to query it: `reqdebug`
+───╯

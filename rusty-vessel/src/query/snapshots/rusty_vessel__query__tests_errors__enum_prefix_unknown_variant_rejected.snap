@@ -1,0 +1,15 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqroute:sideways eq val\")"
+---
+Error: invalid prefix for `reqroute.dir`
+   ╭─[ <input>:1:9 ]
+   │
+ 1 │ reqroute:sideways eq val
+   │         ────┬────  
+   │             ╰────── expected one of: Inbound, Outbound, got `sideways`
+   │ 
+   │ Help: these variants also match by their display text:
+   │         Inbound  -> "in"
+   │         Outbound -> "out"
+───╯

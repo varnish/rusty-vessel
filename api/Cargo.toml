@@ -1,0 +1,22 @@
+[package]
+name = "rusty-vessel-api"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+description.workspace = true
+# documentation.workspace = true
+# Builds the C shared library; nothing here is for crates.io.
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[build-dependencies]
+cbindgen = "0.29.2"
+
+[dependencies]
+anyhow = "1.0.100"
+log = "0.4.28"
+rusty-vessel.path = "../rusty-vessel"

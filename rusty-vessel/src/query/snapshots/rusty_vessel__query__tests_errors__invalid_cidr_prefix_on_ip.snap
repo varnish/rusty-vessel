@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqclient[addr] == 10.0.0.0/33\")"
+---
+Error: invalid operand for `reqclient.addr`
+   ╭─[ <input>:1:20 ]
+   │
+ 1 │ reqclient[addr] == 10.0.0.0/33
+   │                    ─────┬─────  
+   │                         ╰─────── expected ip address or CIDR block, got `10.0.0.0/33`
+───╯

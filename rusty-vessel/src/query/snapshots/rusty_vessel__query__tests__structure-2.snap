@@ -1,0 +1,110 @@
+---
+source: rusty-vessel/src/query/mod.rs
+expression: "test_parse(\"vxid == 2 and tag eq val or tag2 eq val\").unwrap()"
+---
+Or(
+    And(
+        MatchXid(
+            XidMatch {
+                operator: Equal,
+                integer: 2,
+                operator_span: Span {
+                    start: 5,
+                    end: 7,
+                    source_id: 0,
+                },
+                operand_span: Span {
+                    start: 8,
+                    end: 9,
+                    source_id: 0,
+                },
+            },
+        ),
+        MatchTag(
+            TagMatch {
+                level: None,
+                patterns: [
+                    Exact {
+                        value: "tag",
+                        span: Span {
+                            start: 14,
+                            end: 17,
+                            source_id: 0,
+                        },
+                    },
+                ],
+                prefix: None,
+                field: None,
+                expression: Some(
+                    TagExpression {
+                        operator: StringEqual,
+                        operand: TagOperand {
+                            string: "val",
+                            integer: None,
+                            float: None,
+                            span: Span {
+                                start: 21,
+                                end: 24,
+                                source_id: 0,
+                            },
+                        },
+                        operator_span: Span {
+                            start: 18,
+                            end: 20,
+                            source_id: 0,
+                        },
+                    },
+                ),
+                tag_list_span: Span {
+                    start: 14,
+                    end: 17,
+                    source_id: 0,
+                },
+                prefix_span: None,
+            },
+        ),
+    ),
+    MatchTag(
+        TagMatch {
+            level: None,
+            patterns: [
+                Exact {
+                    value: "tag2",
+                    span: Span {
+                        start: 28,
+                        end: 32,
+                        source_id: 0,
+                    },
+                },
+            ],
+            prefix: None,
+            field: None,
+            expression: Some(
+                TagExpression {
+                    operator: StringEqual,
+                    operand: TagOperand {
+                        string: "val",
+                        integer: None,
+                        float: None,
+                        span: Span {
+                            start: 36,
+                            end: 39,
+                            source_id: 0,
+                        },
+                    },
+                    operator_span: Span {
+                        start: 33,
+                        end: 35,
+                        source_id: 0,
+                    },
+                },
+            ),
+            tag_list_span: Span {
+                start: 28,
+                end: 32,
+                source_id: 0,
+            },
+            prefix_span: None,
+        },
+    ),
+)

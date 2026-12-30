@@ -1,0 +1,90 @@
+version = 6
+
+[[records]]
+name = "temperature"
+doc = "Temperature reading"
+fields = [
+    { name = "value", type = "f32", doc = "Celsius", display = ".2" },
+    { name = "unit",  type = "u8" },
+]
+
+[[records]]
+name = "pressure"
+once = true
+fields = [
+    { name = "value", type = "f32" },
+]
+
+[[records]]
+name = "logentry"
+doc = "Mixed fixed + variable-length entry"
+fields = [
+    { name = "code", type = "u32" },
+    { name = "body", type = "str", doc = "Free-form message bytes" },
+]
+
+[[records]]
+name = "kv"
+doc = "Two variable-length fields, demonstrates declaration order"
+fields = [
+    { name = "key",   type = "str", prefix = true },
+    { name = "value", type = "str" },
+]
+
+[[records]]
+name = "reqheader"
+doc = "Varnishlog-style text record (sole %t field)"
+fields = [
+    { name = "line", type = "t" },
+]
+
+[[records]]
+name = "conn"
+doc = "Connection event with optional details"
+fields = [
+    { name = "code",   type = "u32" },
+    { name = "status", type = "u16", optional = true },
+    { name = "peer",   type = "ip",  optional = true },
+    { name = "detail", type = "str", optional = true },
+]
+
+[[records]]
+name = "optfixed"
+doc = "Fixed-shape record where every field is optional"
+fields = [
+    { name = "a", type = "u8",  optional = true },
+    { name = "b", type = "u64", optional = true },
+]
+
+[[records]]
+name = "debugonly"
+doc = "Unlisted: registered and loggable, but outside the enumerated surface"
+unlisted = true
+fields = [
+    { name = "detail", type = "str" },
+]
+
+[[records]]
+name = "start"
+doc = "Enum field exercises the generated variant selector constants"
+fields = [
+    { name = "code", type = "u32" },
+    { name = "kind", type = "enum", variants = ["sess", "req", "bereq"] },
+    # `side` uses the {name, text} form: the selector constants track the
+    # identifiers (CLIENT/BACKEND) while the generated register fn carries
+    # the distinct display text over the FFI variant-text setter. The docs
+    # ride the same channel and land as comments above each constant.
+    { name = "side", type = "enum", optional = true, variants = [
+        { name = "Client",  text = "client-side",
+          doc = "Request arrived from a client connection" },
+        { name = "Backend", text = "backend-side",
+          doc = "Request was issued to a backend" },
+    ] },
+]
+
+[[records]]
+name = "http.req"
+doc = "Dotted name: the registry sees http.req, C sees http_req"
+fields = [
+    { name = "status", type = "u16" },
+]

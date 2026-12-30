@@ -1,0 +1,5 @@
+---
+source: rusty-vessel/src/query/mod.rs
+expression: "test_parse(\"\").unwrap()"
+---
+MatchAll

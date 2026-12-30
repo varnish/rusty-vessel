@@ -1,0 +1,20 @@
+[package]
+name = "rusty-vessel-codegen"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+description.workspace = true
+# Installed by `make install-dev`, not on crates.io.
+publish = false
+
+[dependencies]
+anyhow = "1.0.100"
+clap = { version = "4.5", features = ["derive"] }
+rusty-vessel.path = "../rusty-vessel"
+sha2 = "0.10"
+thiserror = "2.0.17"
+
+[dev-dependencies]
+insta = { version = "1.43.2", default-features = false }

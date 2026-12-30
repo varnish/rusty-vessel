@@ -1,0 +1,22 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: err.render_plain()
+---
+Error: unknown record tag
+   ╭─[ --query:1:1 ]
+   │
+ 1 │ foo
+   │ ─┬─  
+   │  ╰─── no matching record
+   │ 
+   │ Help: check the registered record types against the query
+───╯
+Error: unknown record tag
+   ╭─[ --verbose:1:1 ]
+   │
+ 1 │ bar
+   │ ─┬─  
+   │  ╰─── no matching record
+   │ 
+   │ Help: check the registered record types against the query
+───╯

@@ -1,0 +1,63 @@
+---
+source: rusty-vessel/src/registry/docs.rs
+expression: "to_rst(&schema_fixture(true), &RstOptions\n{ title: Some(\"Record types\".to_string()), ..RstOptions::default() })"
+---
+Record types
+============
+
+:Schema format version: 6
+
+.. _rusty-vessel-record-dbg:
+
+dbg
+---
+
+:Flags: unlisted (excluded from enumeration and from glob expansion)
+
+``code`` (``u32``)
+
+.. _rusty-vessel-record-header:
+
+header
+------
+
+One request header, as received
+
+``name`` (``str``, prefix)
+   Header name
+
+``value`` (``str``, optional)
+   Header value, absent for a bodiless header
+
+.. _rusty-vessel-record-log:
+
+log
+---
+
+One free-form log line
+
+``line`` (``text``)
+
+.. _rusty-vessel-record-start:
+
+start
+-----
+
+:Flags: once (at most once per transaction)
+
+``side`` (``enum``)
+   Which end opened the transaction
+
+   ``Client`` (``client-side``)
+      Arrived from a client
+
+   ``Backend``
+
+``at`` (``timestamp``)
+
+.. _rusty-vessel-record-temp:
+
+temp
+----
+
+``celsius`` (``f32``)

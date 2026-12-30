@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqstatus[code] == notanumber\")"
+---
+Error: invalid operand for `reqstatus.code`
+   ╭─[ <input>:1:20 ]
+   │
+ 1 │ reqstatus[code] == notanumber
+   │                    ─────┬────  
+   │                         ╰────── expected number, got `notanumber`
+───╯

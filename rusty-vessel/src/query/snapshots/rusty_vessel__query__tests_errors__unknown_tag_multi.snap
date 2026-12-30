@@ -1,0 +1,17 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"foo,bar,baz\")"
+---
+Error: unknown record tag
+   ╭─[ <input>:1:1 ]
+   │
+ 1 │ foo,bar,baz
+   │ ─┬─ ─┬─ ─┬─  
+   │  ╰─────────── no matching record
+   │      │   │   
+   │      ╰─────── no matching record
+   │          │   
+   │          ╰─── no matching record
+   │ 
+   │ Help: check the registered record types against the query
+───╯

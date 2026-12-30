@@ -1,0 +1,145 @@
+version = 6
+
+[[records]]
+name = "ev"
+doc = "Mandatory scalar plus one optional of each legacy-renderable kind"
+fields = [
+    { name = "code",   type = "u32" },
+    { name = "status", type = "u16", optional = true },
+    { name = "kind",   type = "enum", variants = ["sess", "req"], optional = true },
+    { name = "detail", type = "str", optional = true },
+]
+
+[[records]]
+name = "optonly"
+doc = "Every field optional: the no-fields-printed combination renders empty"
+fields = [
+    { name = "a", type = "u16", optional = true },
+    { name = "b", type = "f64", optional = true },
+]
+
+[[records]]
+name = "plain"
+doc = "All-mandatory record keeps the single-return legacy body"
+fields = [
+    { name = "x",    type = "u64", doc = "Field docs land above the prototype" },
+    { name = "body", type = "str" },
+]
+
+[[records]]
+name = "temp"
+doc = "Float field with a per-field default precision (renders as %.2f)"
+fields = [
+    { name = "celsius", type = "f32", display = ".2" },
+]
+
+[[records]]
+name = "kv"
+doc = "Custom display: literal text kept around an absent optional (no elision)"
+display = "k={key} v={val}"
+fields = [
+    { name = "key", type = "u32" },
+    { name = "val", type = "u16", optional = true },
+]
+
+[[records]]
+name = "via"
+doc = "Conditional groups: text elided with an absent optional, plus the absent branch"
+display = "{host}{? via {proxy}?}{!proxy: (direct)!}"
+fields = [
+    { name = "host", type = "str" },
+    { name = "proxy", type = "str", optional = true },
+]
+
+[[records]]
+name = "conn"
+doc = "Mandatory + optional ip rendered via the consumer RUSTY_VESSEL_LEGACY_IP macro"
+fields = [
+    { name = "src", type = "ip" },
+    { name = "dst", type = "ip", optional = true },
+]
+
+[[records]]
+name = "reqline"
+doc = "Text record: three concatenated slices"
+fields = [
+    { name = "line", type = "t" },
+]
+
+[[records]]
+name = "blob"
+doc = "A byte payload's specifier builds for legacy and emits the bytes"
+display = "{payload:x}"
+fields = [
+    { name = "payload", type = "str" },
+]
+
+[[records]]
+name = "traw"
+doc = "A text record's specifier is likewise not consulted at produce time"
+display = "{line:a}"
+fields = [
+    { name = "line", type = "t" },
+]
+
+[[records]]
+name = "route"
+doc = "Enum with display text distinct from the variant identifier"
+fields = [
+    { name = "dir", type = "enum", variants = [
+        { name = "Inbound",  text = "in" },
+        { name = "Outbound", text = "out" },
+    ] },
+]
+
+[[records]]
+name = "error"
+doc = "Enum rendered as '(IDENT) text': the same field shown both ways"
+display = "({kind:i}) {kind}"
+fields = [
+    { name = "kind", type = "enum", variants = [
+        { name = "EOF",   text = "Reached end-of-file" },
+        { name = "Reset", text = "Connection reset" },
+    ] },
+]
+
+[[records]]
+name = "hdr"
+doc = "Prefix field renders with a trailing ':' ahead of the next field"
+fields = [
+    { name = "name",  type = "str", prefix = true },
+    { name = "value", type = "str", optional = true },
+]
+
+[[records]]
+name = "leg"
+doc = "Enum prefix field: the variant's display text carries the ':'"
+fields = [
+    { name = "dir", type = "enum", prefix = true, variants = [
+        { name = "Inbound",  text = "in" },
+        { name = "Outbound", text = "out" },
+    ] },
+    { name = "url", type = "str" },
+]
+
+[[records]]
+name = "gz"
+doc = "Variant texts differing only in letter case render distinctly"
+fields = [
+    { name = "operation", type = "enum", variants = [
+        { name = "gzip",        text = "G", doc = "Compressed" },
+        { name = "gunzip",      text = "U", doc = "Decompressed" },
+        { name = "test_gunzip", text = "u", doc = "Decompressed to validate, output discarded" },
+    ] },
+]
+
+[[records]]
+name = "bare"
+doc = "Field-less record logs an empty payload"
+
+[[records]]
+name = "http.req"
+doc = "Dotted name: the legacy tag enumerator is <prefix>http_req"
+fields = [
+    { name = "status", type = "u16" },
+]

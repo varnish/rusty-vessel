@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render_compile(\"reqmethod[method] eq patch\")"
+---
+Error: invalid operand for `reqmethod.method`
+   ╭─[ <input>:1:22 ]
+   │
+ 1 │ reqmethod[method] eq patch
+   │                      ──┬──  
+   │                        ╰──── expected one of: get, post, put, got `patch`
+───╯

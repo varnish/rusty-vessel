@@ -1,0 +1,4 @@
+# Cargo configuration for workspace
+
+[alias]
+xtask = "run -p xtask --"

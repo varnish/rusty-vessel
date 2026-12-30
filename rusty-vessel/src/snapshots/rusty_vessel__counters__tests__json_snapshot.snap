@@ -1,0 +1,5 @@
+---
+source: rusty-vessel/src/counters.rs
+expression: "TestCounters::json().to_str().unwrap()"
+---
+{"version":"1","name":"test","oneliner":"Test counters","order":100,"docs":"Set-level docs.","elements":3,"elem":{"c_first":{"type":"counter","ctype":"uint64_t","level":"info","oneliner":"First counter","format":"integer","index":0,"name":"c_first","docs":"Line one.\nLine two with \"quotes\"."},"g_second":{"type":"gauge","ctype":"uint64_t","level":"diag","oneliner":"Second gauge","format":"bytes","index":8,"name":"g_second","docs":"Bytes held."},"c_third":{"type":"counter","ctype":"uint64_t","level":"debug","oneliner":"Third","format":"duration","index":16,"name":"c_third","docs":""}}}

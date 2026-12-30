@@ -1,0 +1,11 @@
+---
+source: rusty-vessel/src/query/tests_errors.rs
+expression: "render(\"Timestamp:Process[2 > 0.5\")"
+---
+Error: expected closing ']', but found '>'
+   ╭─[ <unknown>:1:21 ]
+   │
+ 1 │ Timestamp:Process[2 > 0.5
+   │                     ┬  
+   │                     ╰── expected closing ']'
+───╯
