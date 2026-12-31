@@ -9,6 +9,7 @@ This file is guidance for AI coding agents working in this repo.
 - `codegen` — `rusty-vessel-codegen` binary, turns TOML record schemas into typed C emit wrappers.
 - `xtask` — dev task runner (`cargo run -p xtask -- test-c`).
 - `demos/demo-server`, `demos/demo-client` — example producer/consumer pair.
+- `demos/bench` — benchmark harness (package `vessel-bench`): emit cost, thread scaling, query cost, client delivery, emit latency.
 
 ## Commands
 

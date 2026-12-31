@@ -19,6 +19,7 @@ This project targets Linux. FreeBSD and macOS are supported for development only
 - `codegen` — `rusty-vessel-codegen` binary; turns TOML record schemas into typed C emit wrappers.
 - `xtask` — dev task runner (`cargo run -p xtask -- test-c` runs the C integration test suite).
 - `demos/demo-server`, `demos/demo-client` — example producer/consumer pair.
+- `demos/bench` — benchmark harness (package `vessel-bench`), see [Benchmarking](#benchmarking).
 
 ## Using it from C
 
@@ -52,6 +53,26 @@ cargo run -p demo-client -- -q '<query>' -n /tmp/rusty-vessel-demo.sock
 ```
 
 The demo-server starts a Server on a Unix socket and synthesizes HTTP-flavored transactions. The demo-client connects, opens a query, and prints matching transactions.
+
+## Benchmarking
+
+`vessel-bench` runs a server in-process, emits synthetic HTTP-flavored transactions into it from one or more threads, and reports what that costs the emitting host. It measures at steady state, with the store full, as it is on a busy server. Build it with `--release`.
+
+```
+cargo build --release -p vessel-bench
+
+# one configuration
+target/release/vessel-bench run -t 8 -r 400000 --latency
+target/release/vessel-bench run -t 4 -q 'RespStatus == 503'
+target/release/vessel-bench run --help
+
+# the whole suite as Markdown tables, about 11 minutes
+target/release/vessel-bench suite -d 2 -n 3
+```
+
+`run` measures one configuration: the number of emitter threads, the transaction shape (`small`, `http`, `tree`), an optional target rate, queries for a client to open, and what the client does with its matches. `suite` runs a fixed set of configurations; `suite --only <name>` runs one section: `scaling`, `shapes`, `queries`, `delivery` or `latency`. The server's socket is created in `$TMPDIR`.
+
+Unpaced multi-thread throughput on one shared server varies with memory layout, and so between invocations with different argument lists. When comparing two builds, run each configuration several times, and look at the single-thread and paced (`-r`) numbers first.
 
 ## Design documents
 
